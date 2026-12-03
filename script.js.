@@ -1,1 +1,98 @@
 
+const files = {
+  board: document.getElementById("board"),
+  status: document.getElementById("status"),
+  analysis: document.getElementById("analysis")
+};
+
+const pieces = {
+  w: { K:"♔", Q:"♕", R:"♖", B:"♗", N:"♘", P:"♙" },
+  b: { K:"♚", Q:"♛", R:"♜", B:"♝", N:"♞", P:"♟" }
+};
+
+let position = [
+  "rnbqkbnr",
+  "pppppppp",
+  "........",
+  "........",
+  "........",
+  "........",
+  "PPPPPPPP",
+  "RNBQKBNR"
+];
+
+let selected = null;
+
+function renderBoard() {
+  files.board.innerHTML = "";
+
+  position.forEach((rank, r) => {
+    [...rank].forEach((piece, c) => {
+      const square = document.createElement("div");
+      square.className = `square ${(r+c)%2 ? "dark" : "light"}`;
+
+      if (piece !== ".") {
+        const color = piece === piece.toUpperCase() ? "w" : "b";
+        square.textContent = pieces[color][piece.toUpperCase()];
+      }
+
+      if (selected && selected.r === r && selected.c === c) {
+        square.classList.add("selected");
+      }
+
+      square.addEventListener("click", () => selectSquare(r, c));
+      files.board.appendChild(square);
+    });
+  });
+}
+
+function selectSquare(r, c) {
+  const piece = position[r][c];
+
+  if (!selected) {
+    if (piece === ".") return;
+    selected = { r, c };
+  } else {
+    const from = selected;
+    const moving = position[from.r][from.c];
+
+    position[r] = replaceAt(position[r], c, moving);
+    position[from.r] = replaceAt(position[from.r], from.c, ".");
+
+    selected = null;
+    files.status.textContent =
+      "Practice board updated. This prototype does not yet validate legal moves.";
+  }
+
+  renderBoard();
+}
+
+function replaceAt(str, index, value) {
+  return str.substring(0, index) + value + str.substring(index + 1);
+}
+
+function resetBoard() {
+  position = [
+    "rnbqkbnr",
+    "pppppppp",
+    "........",
+    "........",
+    "........",
+    "........",
+    "PPPPPPPP",
+    "RNBQKBNR"
+  ];
+
+  selected = null;
+  files.status.textContent = "Board reset.";
+  files.analysis.textContent = "Ready for a practice position.";
+  renderBoard();
+}
+
+function explain() {
+  files.analysis.textContent =
+    "ChessBot's practice board is ready. Engine analysis and move explanations will be added in the next stage.";
+}
+
+renderBoard();
+
