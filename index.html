@@ -1,139 +1,43 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ChessBot AI</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#0b1020;color:white;
- font-family:Arial,sans-serif;padding:18px;
-}
-header{text-align:center;padding:15px}
-h1{color:#70e1ff;margin-bottom:5px}
-.panel{
- background:#171f35;border:1px solid #34425f;
- border-radius:15px;padding:16px;margin:14px 0;
-}
-button{
- background:#3978ed;color:white;border:0;
- border-radius:9px;padding:12px 16px;
- font-weight:bold;margin:4px;cursor:pointer;
-}
-button:disabled{opacity:.4}
-#board{
- display:grid;grid-template-columns:repeat(8,1fr);
- width:100%;max-width:440px;margin:auto;
- border:3px solid #34425f;
-}
-.square{
- aspect-ratio:1;display:grid;place-items:center;
- font-size:clamp(20px,7vw,42px);cursor:pointer;
-}
-.light{background:#e7d6b7;color:#111}
-.dark{background:#77966b;color:#111}
-.selected{outline:4px solid #38d9ff;outline-offset:-4px}
-#status{color:#70e1ff}
-.small{color:#aebbd3;font-size:13px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChessBot AI Coach</title>
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<header>
-<h1>♟ ChessBot AI</h1>
-<p class="small">Your personal chess training assistant</p>
-</header>
+  <main class="app">
+    <header>
+      <h1>♟ ChessBot AI</h1>
+      <p>Your personal chess practice coach</p>
+    </header>
 
-<div class="panel">
-<h3>Interactive Chessboard</h3>
-<div id="board"></div>
-<p id="status">White to move</p>
-<button onclick="resetBoard()">Restart</button>
-<button onclick="clearSelection()">Clear selection</button>
-</div>
+    <section class="panel">
+      <h2>Practice Board</h2>
+      <div id="board" class="board"></div>
 
-<div class="panel">
-<h3>🤖 AI Coach</h3>
-<p id="coach">Welcome! Select a piece to begin practicing.</p>
-<button onclick="hint()">Get training hint</button>
-<button onclick="showPosition()">Show position</button>
-</div>
+      <div class="controls">
+        <button onclick="resetBoard()">Reset Board</button>
+        <button class="secondary" onclick="explain()">Analyse</button>
+      </div>
 
-<div class="panel">
-<h3>Analysis</h3>
-<p class="small">This first version is a chessboard and training interface, not yet connected to Stockfish.</p>
-<p id="analysis">Make a move to start your practice.</p>
-</div>
+      <p id="status" class="status">Board ready.</p>
+    </section>
 
-<script>
-const initial=[
-"rnbqkbnr","pppppppp","........","........",
-"........","........","PPPPPPPP","RNBQKBNR"
-];
-let board=initial.join("").split("");
-let selected=-1,turn="w",lastMove=null;
-const symbols={
-K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",
-k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"
-};
-function render(){
- const el=document.getElementById("board");
- el.innerHTML="";
- board.forEach((piece,i)=>{
-  const s=document.createElement("div");
-  s.className="square "+(
-   (Math.floor(i/8)+i%8)%2?"dark":"light"
-  )+(selected===i?" selected":"");
-  s.textContent=symbols[piece]||"";
-  s.onclick=()=>clickSquare(i);
-  el.appendChild(s);
- });
- document.getElementById("status").textContent=
- turn==="w"?"White to move":"Black to move";
-}
-function clickSquare(i){
- if(selected<0){
-  if(!board[i]|| (turn==="w")!==
-   (board[i]===board[i].toUpperCase()))return;
-  selected=i;
- }else{
-  const piece=board[selected];
-  const target=board[i];
-  if(target&&((target===target.toUpperCase())===
-   (piece===piece.toUpperCase()))){
-   selected=i;render();return;
-  }
-  board[i]=piece;board[selected]=".";
-  lastMove={from:selected,to:i};
-  selected=-1;turn=turn==="w"?"b":"w";
-  document.getElementById("analysis").textContent=
-   "Move recorded. Full legal move validation is coming in the next version.";
-  document.getElementById("coach").textContent=
-   "Good practice! Think about your opponent's next threat.";
- }
- render();
-}
-function clearSelection(){selected=-1;render()}
-function resetBoard(){
- board=initial.join("").split("");
- selected=-1;turn="w";lastMove=null;
- document.getElementById("coach").textContent=
- "Board restarted. Let's practice!";
- document.getElementById("analysis").textContent=
- "New practice position.";
- render();
-}
-function hint(){
- document.getElementById("coach").textContent=
- "Training tip: Control the centre, develop your knights and bishops, and keep your king safe. This version does not calculate engine moves yet.";
-}
-function showPosition(){
- document.getElementById("analysis").textContent=
- "Board position: "+board.join("");
-}
-render();
-</script>
+    <section class="panel analysis">
+      <h2>AI Coach Analysis</h2>
+      <p id="analysis">
+        Your chess coach is waiting for a position.
+      </p>
+    </section>
+
+    <footer>
+      <p>ChessBot AI · Practice and learning mode</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
 </body>
 </html>
-
